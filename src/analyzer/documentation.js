@@ -29,7 +29,29 @@ function extractDocumentableItems(code) {
   while ((match = funcRegex.exec(code)) !== null) {
     const name = match[1] || match[2];
     const fullMatch = match[0];
-    const hasJSDoc = fullMatch.startsWith('
+    const hasJSDoc = fullMatch.startsWith('/**');
+
+    let jsdoc = null;
+    if (hasJSDoc) {
+      const jsdocMatch = fullMatch.match(/\/\*\*([\s\S]*?)\*\//);
+      if (jsdocMatch) {
+        jsdoc = parseJSDoc(jsdocMatch[1]);
+      }
+    }
+
+    const line = code.substring(0, match.index).split('\n').length;
+
+    functions.push({
+      name,
+      line,
+      hasDocumentation: hasJSDoc,
+      jsdoc
+    });
+  }
+
+  return functions;
+}
+
 function parseJSDoc(jsdocString) {
   const clean = jsdocString
     .replace(/^\s*\*\s?/gm, '')
@@ -46,7 +68,9 @@ function parseJSDoc(jsdocString) {
 
 function checkFileDocumentation(code) {
   const firstLine = code.trim().split('\n')[0];
-  return firstLine.startsWith('
+  return firstLine.startsWith('/**');
+}
+
 function calculateDocumentationScore(coverage, hasFileDoc) {
   let score = coverage; // Base score from coverage
   
