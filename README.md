@@ -6,6 +6,12 @@ A command-line tool that reads JavaScript files and scores them on four things: 
 
 It is a static, heuristic checker built on regular expressions. It does not run your code and it is not an ESLint replacement.
 
+## Try it in the browser
+
+https://abdomohamed911.github.io/code-quality-analyzer/
+
+Paste JavaScript and get the score and the findings. The page runs the same analyzer code as the CLI, in the browser, and nothing you paste leaves the page.
+
 ## Usage
 
 ```bash
@@ -36,7 +42,7 @@ The process exits with code 1 when the average score is below the threshold, so 
 
 | Area | Weight | What it looks for |
 |---|---|---|
-| Complexity | 30% | Functions with too many decision points (if, for, while, switch, ternary, `&&`/`\|\|`) |
+| Complexity | 30% | Functions with too many decision points (if, for, while, switch, ternary, `&&`/`\|\|`) or branches nested deeper than 3 levels |
 | Naming | 25% | camelCase variables and functions, PascalCase classes, UPPER_SNAKE_CASE constants, names longer than 3 characters |
 | Error handling | 25% | `async` functions without try/catch, empty catch blocks, unused error variables |
 | Documentation | 20% | Percentage of functions with a JSDoc block, plus a bonus for a file-level comment |
@@ -50,7 +56,7 @@ npm test              # jest with coverage
 npx jest tests/analyzer --verbose
 ```
 
-42 tests in 4 suites cover the four analyzers. There is no network access, no database and no API key involved.
+50 tests in 4 suites cover the four analyzers. There is no network access, no database and no API key involved.
 
 ## Project layout
 
@@ -68,6 +74,8 @@ code-quality-analyzer/
       fileParser.js           # reads files, walks directories
       reportGenerator.js      # text / json / markdown output
   tests/analyzer/             # one test suite per analyzer
+  site/entry.js               # browser entry: exposes analyzeCode on window
+  docs/                       # the GitHub Pages site: index.html and analyzer.js (the bundled analyzer)
   before/, after/             # worked examples: a bad file and its cleaned-up version
   examples/                   # extra samples to run the CLI against
   review-notes/               # written review notes for the before/after pairs
