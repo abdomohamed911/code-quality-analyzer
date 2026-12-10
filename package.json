@@ -15,7 +15,8 @@
     "analyze": "node src/index.js analyze",
     "test": "jest --coverage --forceExit --detectOpenHandles",
     "test:watch": "jest --watch",
-    "lint": "eslint src/ tests/"
+    "lint": "eslint src/ tests/",
+    "build:site": "npx --yes esbuild@0.24.2 site/entry.js --bundle --minify --format=iife --platform=browser --outfile=docs/analyzer.js"
   },
   "keywords": [
     "code-quality",
