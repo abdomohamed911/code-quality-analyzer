@@ -1,5 +1,8 @@
 # Code Quality Analyzer
 
+
+**Live demo:** <https://abdomohamed911.github.io/code-quality-analyzer/>
+
 [![CI](https://github.com/abdomohamed911/code-quality-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/abdomohamed911/code-quality-analyzer/actions/workflows/ci.yml)
 
 A command-line tool that reads JavaScript files and scores them on four things: cyclomatic complexity, naming conventions, error handling, and JSDoc coverage. It prints a report and can fail a build when the average score is below a threshold.
