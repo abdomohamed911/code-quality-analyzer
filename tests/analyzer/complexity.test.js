@@ -1,4 +1,4 @@
-const { analyzeComplexity, calculateComplexity, COMPLEXITY_THRESHOLD } = require('../../src/analyzer/complexity');
+const { analyzeComplexity, calculateComplexity, calculateMaxNesting, COMPLEXITY_THRESHOLD, NESTING_LIMIT } = require('../../src/analyzer/complexity');
 
 describe('Cyclomatic Complexity Analyzer', () => {
   describe('calculateComplexity', () => {
@@ -48,6 +48,70 @@ describe('Cyclomatic Complexity Analyzer', () => {
     });
   });
   
+  describe('calculateMaxNesting', () => {
+    it('should report depth 1 for flat branches', () => {
+      const code = `function test(x) { if (x) {} if (y) {} if (z) {} }`;
+      expect(calculateMaxNesting(code)).toBe(1);
+    });
+
+    it('should report the deepest nesting level', () => {
+      const code = `function test(x) { if (x) { if (y) { if (z) { for (;;) {} } } } }`;
+      expect(calculateMaxNesting(code)).toBe(4);
+    });
+
+    it('should ignore braces that close before the next branch', () => {
+      const code = `function test(x) { if (x) {} if (y) { if (z) {} } }`;
+      expect(calculateMaxNesting(code)).toBe(2);
+    });
+  });
+
+  describe('nesting in the score', () => {
+    const flat = `
+      function flat(x) {
+        if (x > 1) { return 1; }
+        if (x > 2) { return 2; }
+        if (x > 3) { return 3; }
+        if (x > 4) { return 4; }
+        if (x > 5) { return 5; }
+        if (x > 6) { return 6; }
+        return 0;
+      }
+    `;
+    const nested = `
+      function nested(x) {
+        if (x > 1) {
+          if (x > 2) {
+            if (x > 3) {
+              if (x > 4) {
+                if (x > 5) {
+                  if (x > 6) { return 6; }
+                }
+              }
+            }
+          }
+        }
+        return 0;
+      }
+    `;
+
+    it('should score deep nesting lower than the same branches written flat', () => {
+      expect(analyzeComplexity(nested).score).toBeLessThan(analyzeComplexity(flat).score);
+    });
+
+    it('should report a deeply nested function even when its branch count is under the limit', () => {
+      const result = analyzeComplexity(nested);
+      expect(result.functions[0].complexity).toBeLessThanOrEqual(COMPLEXITY_THRESHOLD);
+      expect(result.functions[0].nesting).toBeGreaterThan(NESTING_LIMIT);
+      expect(result.highComplexityFunctions.map(f => f.name)).toEqual(['nested']);
+      expect(result.highComplexityFunctions[0].reason).toContain('nests');
+    });
+
+    it('should not report a flat function with a few branches', () => {
+      expect(analyzeComplexity(flat).highComplexityFunctions).toHaveLength(0);
+      expect(analyzeComplexity(flat).score).toBe(100);
+    });
+  });
+
   describe('analyzeComplexity', () => {
     it('should return score of 100 for empty code', () => {
       const result = analyzeComplexity('');
@@ -82,6 +146,27 @@ describe('Cyclomatic Complexity Analyzer', () => {
       expect(result.highComplexityFunctions.length).toBeGreaterThan(0);
     });
     
+    it('should report a function with more branches than the limit', () => {
+      const branches = Array.from({ length: 11 }, (_, i) => `if (x > ${i}) { y++; }`).join('\n');
+      const code = `function many(x) {\n${branches}\n}`;
+      const result = analyzeComplexity(code);
+      expect(result.functions[0].complexity).toBeGreaterThan(COMPLEXITY_THRESHOLD);
+      expect(result.highComplexityFunctions.map(f => f.name)).toEqual(['many']);
+      expect(result.highComplexityFunctions[0].reason).toContain('above the limit');
+      expect(result.score).toBeLessThan(100);
+    });
+
+    it('should flag the deeply nested example that used to score 100', () => {
+      const code = `var u = 1;
+function em(x) { if (x>1) { if (x>2) { if (x>3) { if (x>4) { if (x>5) { if (x>6) { if (x>7) { if (x>8) { if (x>9) { if (x>10) { return 1 } } } } } } } } } } return 0 }
+function v(a){try { return JSON.parse(a) } catch(e) {} }`;
+      const result = analyzeComplexity(code);
+      const em = result.functions.find(f => f.name === 'em');
+      expect(em.nesting).toBe(10);
+      expect(result.highComplexityFunctions.map(f => f.name)).toContain('em');
+      expect(result.score).toBeLessThan(70);
+    });
+
     it('should calculate average complexity', () => {
       const code = `
         function simple() { return 1; }

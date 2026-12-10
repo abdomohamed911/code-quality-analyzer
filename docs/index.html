@@ -115,7 +115,7 @@ function list(title, items) {
 function render(r) {
   const d = r.details, findings = [];
   const cx = d.complexity.highComplexityFunctions.map(f =>
-    '<li><span class="tag high">complexity</span>' + esc(f.name) + ' scores ' + f.complexity + ', above the limit of ' + d.complexity.threshold + ' <span class="ln">line ' + f.startLine + '</span></li>');
+    '<li><span class="tag high">complexity</span>' + esc(f.name) + ' ' + esc(f.reason) + ' <span class="ln">line ' + f.startLine + '</span></li>');
   const nm = d.naming.issues.map(i =>
     '<li><span class="tag ' + esc(i.severity || 'low') + '">naming</span>' + esc(i.message) + ' <span class="ln">line ' + i.line + '</span></li>');
   const eh = d.errorHandling.issues.map(i =>

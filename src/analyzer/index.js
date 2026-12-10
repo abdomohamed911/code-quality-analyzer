@@ -51,7 +51,7 @@ function generateRecommendations(results) {
       category: 'Complexity',
       severity: 'high',
       message: 'Consider refactoring functions with high cyclomatic complexity. Break down complex logic into smaller, focused functions.',
-      details: `Found ${results.complexity.highComplexityFunctions.length} functions exceeding complexity threshold.`
+      details: `Found ${results.complexity.highComplexityFunctions.length} function${results.complexity.highComplexityFunctions.length === 1 ? '' : 's'} above the complexity or nesting limit.`
     });
   }
   
